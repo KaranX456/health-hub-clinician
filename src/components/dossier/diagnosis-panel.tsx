@@ -13,6 +13,7 @@ import { EmptyState, PanelSkeleton } from "./records-panels";
 import { SoapNotePanel } from "./soap-panel";
 import { TreatmentOptionsPanel } from "./treatment-panel";
 import { FeedbackPanel } from "./feedback-panel";
+import { PatientReportedSymptomsPanel } from "./patient-reported-symptoms-panel";
 
 export function DiagnosisPanel({
   patientId,
@@ -38,6 +39,7 @@ export function DiagnosisPanel({
 
   return (
     <div className="space-y-4">
+    <PatientReportedSymptomsPanel patientId={patientId} />
     <Stage1HypothesisPanel patientId={patientId} />
     <GenerateDifferentialCard patientId={patientId} />
     <Card>
