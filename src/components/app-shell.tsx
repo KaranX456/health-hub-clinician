@@ -32,7 +32,7 @@ export function AppShell({
           key={item.to}
           to={item.to}
           onClick={() => setOpen(false)}
-          className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+          className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
           activeProps={{ className: "bg-sidebar-accent text-sidebar-accent-foreground" }}
         >
           <item.icon className="size-4" />
@@ -46,21 +46,21 @@ export function AppShell({
     <div className="flex min-h-screen bg-background">
       <aside className="hidden w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar p-4 md:flex">
         <div className="mb-6 flex items-center gap-2 px-2">
-          <Activity className="size-5 text-sidebar-primary-foreground" />
+          <Activity className="size-5 text-sidebar-primary" />
           <div className="leading-tight">
-            <p className="text-sm font-semibold text-sidebar-foreground">AI Health Companion</p>
-            <p className="text-xs text-sidebar-foreground/60">Doctor dashboard</p>
+            <p className="text-sm font-semibold text-foreground">AI Health Companion</p>
+            <p className="text-xs text-sidebar-foreground">Doctor dashboard</p>
           </div>
         </div>
         {nav}
         <div className="mt-auto border-t border-sidebar-border pt-4">
-          <p className="px-3 pb-2 text-xs text-sidebar-foreground/60">
+          <p className="px-3 pb-2 text-xs text-sidebar-foreground">
             {doctorName ?? "Clinician"}
           </p>
           <Button
             variant="ghost"
             onClick={signOut}
-            className="w-full justify-start gap-3 px-3 text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            className="w-full justify-start gap-3 px-3 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
           >
             <LogOut className="size-4" /> Sign out
           </Button>

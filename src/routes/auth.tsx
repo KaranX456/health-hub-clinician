@@ -95,8 +95,8 @@ function AuthPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-sidebar px-4 py-10">
-      <Card className="w-full max-w-md border-border/60 shadow-lg">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
+      <Card className="w-full max-w-md border-border shadow-lg">
         <CardHeader>
           <div className="mb-2 flex items-center gap-2 text-primary">
             <Activity className="size-5" />

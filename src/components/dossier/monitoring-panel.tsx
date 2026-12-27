@@ -107,7 +107,7 @@ export function LongitudinalMonitoringPanel({ patientId }: { patientId: string }
                   <Line
                     type="monotone"
                     dataKey="mood"
-                    stroke="hsl(var(--primary))"
+                    stroke="var(--primary)"
                     strokeWidth={2}
                     dot={{ r: 3 }}
                   />
