@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { FileText } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import type { DifferentialDiagnosis, SoapNote } from "@/lib/db";
@@ -90,7 +91,7 @@ export function SoapNotePanel({
   return (
     <section className="rounded-md border border-border bg-background p-3">
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h4 className="text-sm font-semibold">SOAP note assist</h4>
+        <h4 className="flex items-center gap-2 text-sm font-semibold"><FileText aria-hidden="true" className="size-4 text-teal" /> SOAP note assist</h4>
         {note?.ai_drafted && <ToneBadge tone="warn">AI draft</ToneBadge>}
         {note?.finalized_at && <ToneBadge tone="ok">Finalized</ToneBadge>}
       </div>

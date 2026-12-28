@@ -2,14 +2,14 @@ import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Copy } from "lucide-react";
+import { Copy, UserRound } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { ToneBadge } from "@/components/clinical-badges";
-import { PanelSkeleton } from "@/components/dossier/records-panels";
+import { PanelSkeleton, PanelTitle } from "@/components/dossier/records-panels";
 import { useDoctorProfile, useSession } from "@/hooks/use-doctor";
 
 export const Route = createFileRoute("/_authenticated/settings")({
@@ -65,14 +65,14 @@ function SettingsPage() {
 
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="flex flex-wrap items-center gap-2 text-base">
+          <PanelTitle icon={UserRound}>
             Clinician profile
             {doctor?.clinician_verified_at ? (
               <ToneBadge tone="ok">Verified</ToneBadge>
             ) : (
               <ToneBadge tone="warn">Verification pending</ToneBadge>
             )}
-          </CardTitle>
+          </PanelTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (

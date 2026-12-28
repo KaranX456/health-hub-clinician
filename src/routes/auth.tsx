@@ -98,7 +98,7 @@ function AuthPage() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
       <Card className="w-full max-w-md border-border shadow-lg">
         <CardHeader>
-          <div className="mb-2 flex items-center gap-2 text-primary">
+          <div className="mb-2 flex items-center gap-2 text-teal">
             <Activity className="size-5" />
             <span className="text-sm font-semibold tracking-wide uppercase">
               AI Health Companion

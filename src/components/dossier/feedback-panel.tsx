@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { ClipboardCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import type { DifferentialDiagnosis } from "@/lib/db";
@@ -46,7 +47,7 @@ export function FeedbackPanel({ diagnosis }: { diagnosis: DifferentialDiagnosis 
   return (
     <section className="rounded-md border border-border bg-background p-3">
       <div className="flex items-center justify-between">
-        <h4 className="text-sm font-semibold">Feedback loop</h4>
+        <h4 className="flex items-center gap-2 text-sm font-semibold"><ClipboardCheck aria-hidden="true" className="size-4 text-teal" /> Feedback loop</h4>
         <Button size="sm" variant="ghost" onClick={() => setOpen((o) => !o)}>
           {open ? "Hide" : "Record outcome"}
         </Button>

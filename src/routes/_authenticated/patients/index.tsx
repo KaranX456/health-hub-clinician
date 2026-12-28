@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, ChevronRight, Circle } from "lucide-react";
+import { AlertTriangle, ChevronRight, Circle, Users } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import type { Patient } from "@/lib/db";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { ToneBadge } from "@/components/clinical-badges";
-import { EmptyState, PanelSkeleton } from "@/components/dossier/records-panels";
+import { EmptyState, PanelSkeleton, PanelTitle } from "@/components/dossier/records-panels";
 import { useSession } from "@/hooks/use-doctor";
 
 export const Route = createFileRoute("/_authenticated/patients/")({
@@ -118,7 +118,7 @@ function RosterPage() {
 
       <Card className="gap-0 border-0 bg-transparent py-0 shadow-none">
         <CardHeader className="border-b border-border px-0 pb-3">
-          <CardTitle className="text-base">Active patients</CardTitle>
+          <PanelTitle icon={Users}>Active patients</PanelTitle>
         </CardHeader>
         <CardContent className="px-0">
           {isLoading ? (
@@ -139,7 +139,7 @@ function RosterPage() {
                     ) : row.needsAttention > 0 ? (
                       <AlertTriangle aria-label="Needs clinician attention" className="size-4 shrink-0 text-warning" />
                     ) : (
-                      <Circle aria-label="No flags" className="mx-1 size-2 shrink-0 fill-muted-foreground/40 text-muted-foreground/40" />
+                      <Circle aria-label="No flags" className="mx-1 size-2 shrink-0 fill-teal/40 text-teal" />
                     )}
                     <div className="min-w-40">
                       <p className="font-medium">{row.patient.full_name ?? "Unnamed patient"}</p>

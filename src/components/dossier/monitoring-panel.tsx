@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle } from "lucide-react";
+import { Activity, AlertTriangle, Pill } from "lucide-react";
 import {
   CartesianGrid,
   Line,
@@ -11,9 +11,9 @@ import {
 } from "recharts";
 import { supabase } from "@/lib/supabase";
 import type { CrisisEscalation, Medication, WellbeingCheckin } from "@/lib/db";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { SeverityBadge, ToneBadge } from "@/components/clinical-badges";
-import { EmptyState, PanelSkeleton, SymptomsPanel } from "./records-panels";
+import { EmptyState, PanelSkeleton, PanelTitle, SymptomsPanel } from "./records-panels";
 
 export function LongitudinalMonitoringPanel({ patientId }: { patientId: string }) {
   const crises = useQuery({
@@ -88,7 +88,7 @@ export function LongitudinalMonitoringPanel({ patientId }: { patientId: string }
 
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">Mood trend</CardTitle>
+          <PanelTitle icon={Activity}>Mood trend</PanelTitle>
           <p className="text-xs text-muted-foreground">From patient wellbeing check-ins.</p>
         </CardHeader>
         <CardContent>
@@ -122,7 +122,7 @@ export function LongitudinalMonitoringPanel({ patientId }: { patientId: string }
 
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">Adherence context</CardTitle>
+          <PanelTitle icon={Pill}>Adherence context</PanelTitle>
           <p className="text-xs text-muted-foreground">Currently active medications.</p>
         </CardHeader>
         <CardContent>

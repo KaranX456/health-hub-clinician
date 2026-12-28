@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 import type { AllergyFlag, InteractionFlag } from "@/lib/db";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { SeverityBadge, ToneBadge } from "@/components/clinical-badges";
+import { SeverityBadge, SourceBadge, ToneBadge } from "@/components/clinical-badges";
 import { EmptyState, PanelSkeleton } from "./records-panels";
 
 export function SafetyPanel({ patientId }: { patientId: string }) {
@@ -117,9 +117,7 @@ export function SafetyPanel({ patientId }: { patientId: string }) {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <SeverityBadge severity={f.severity ?? null} />
-                        <span className="text-xs text-muted-foreground">
-                          source: {f.source ?? "—"}
-                        </span>
+                        <SourceBadge source={f.source ?? "unknown source"} />
                       </div>
                       <p className="mt-1 text-sm">{f.detail ?? "Potential interaction"}</p>
                     </div>

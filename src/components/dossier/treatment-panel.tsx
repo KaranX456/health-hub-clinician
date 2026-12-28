@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Pill } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import type { DifferentialDiagnosis, TreatmentOption } from "@/lib/db";
@@ -84,7 +85,7 @@ export function TreatmentOptionsPanel({
   if (!diagnosis.doctor_confirmed) {
     return (
       <section className="rounded-md border border-dashed border-border p-3">
-        <h4 className="text-sm font-semibold">Treatment options</h4>
+        <h4 className="flex items-center gap-2 text-sm font-semibold"><Pill aria-hidden="true" className="size-4 text-teal" /> Treatment options</h4>
         <p className="mt-1 text-xs text-muted-foreground">
           Available after diagnosis is confirmed.
         </p>
@@ -94,7 +95,7 @@ export function TreatmentOptionsPanel({
 
   return (
     <section className="rounded-md border border-border bg-background p-3">
-      <h4 className="mb-3 text-sm font-semibold">Treatment options</h4>
+      <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold"><Pill aria-hidden="true" className="size-4 text-teal" /> Treatment options</h4>
 
       {isLoading ? (
         <PanelSkeleton rows={2} />

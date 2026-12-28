@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, ChevronRight, Loader2, Plus, X } from "lucide-react";
+import { ChevronDown, ChevronRight, ListOrdered, Loader2, MessagesSquare, Plus, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import type { DiagnosisEvidence, DifferentialDiagnosis } from "@/lib/db";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ToneBadge } from "@/components/clinical-badges";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { SourceBadge, ToneBadge, UrgencyBadge } from "@/components/clinical-badges";
 import { cn } from "@/lib/utils";
-import { EmptyState, PanelSkeleton } from "./records-panels";
+import { EmptyState, PanelSkeleton, PanelTitle } from "./records-panels";
 import { SoapNotePanel } from "./soap-panel";
 import { TreatmentOptionsPanel } from "./treatment-panel";
 import { FeedbackPanel } from "./feedback-panel";
@@ -44,7 +44,7 @@ export function DiagnosisPanel({
     <GenerateDifferentialCard patientId={patientId} />
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">Ranked differential diagnoses</CardTitle>
+        <PanelTitle icon={ListOrdered}>Ranked differential diagnoses</PanelTitle>
         <p className="text-xs text-muted-foreground">
           Evidence must be reviewed before a diagnosis can be confirmed.
         </p>
@@ -103,7 +103,7 @@ function Stage1HypothesisPanel({ patientId }: { patientId: string }) {
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">Analyze symptom via community hypotheses</CardTitle>
+        <PanelTitle icon={MessagesSquare}>Analyze symptom via community hypotheses</PanelTitle>
         <p className="text-xs text-muted-foreground">
           Matches this patient's symptoms against lived-experience posts to suggest candidate
           conditions, then runs Stage 2 scoring automatically.
@@ -195,7 +195,7 @@ function GenerateDifferentialCard({ patientId }: { patientId: string }) {
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">Generate differential diagnosis</CardTitle>
+        <PanelTitle icon={Sparkles}>Generate differential diagnosis</PanelTitle>
         <p className="text-xs text-muted-foreground">
           Enter candidate conditions and run Stage 2 scoring against this patient&apos;s record.
         </p>
@@ -368,7 +368,7 @@ function DiagnosisRow({
         <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium", tier.pill)}>
           {tier.label}
         </span>
-        {diagnosis.doctor_confirmed && <ToneBadge tone="info">Confirmed</ToneBadge>}
+        {diagnosis.doctor_confirmed && <ToneBadge tone="ok">Confirmed</ToneBadge>}
         {!diagnosis.disclosed_to_patient && (
           <ToneBadge tone="neutral">Undisclosed to patient</ToneBadge>
         )}
@@ -381,13 +381,15 @@ function DiagnosisRow({
           <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
         )}
       </button>
-      <p className="px-3 pb-3 text-xs text-muted-foreground">
-        {diagnosis.urgency ? `Urgency: ${diagnosis.urgency} · ` : ""}
-        {evidenceCount != null
-          ? `${evidenceCount} evidence ${evidenceCount === 1 ? "row" : "rows"} · `
-          : ""}
-        tap to expand
-      </p>
+      <div className="flex flex-wrap items-center gap-2 px-3 pb-3 text-xs text-muted-foreground">
+        <UrgencyBadge urgency={diagnosis.urgency} />
+        <span>
+          {evidenceCount != null
+            ? `${evidenceCount} evidence ${evidenceCount === 1 ? "row" : "rows"} · `
+            : ""}
+          tap to expand
+        </span>
+      </div>
 
       {expanded && (
         <div className="space-y-4 border-t border-border p-3">
@@ -408,7 +410,7 @@ function DiagnosisRow({
               evidence.data.map((e) => (
                 <div key={e.id} className="rounded-md border border-border p-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <ToneBadge tone="info">{e.source ?? "unknown source"}</ToneBadge>
+                    <SourceBadge source={e.source ?? "unknown source"} />
                     {e.contribution_weight != null && (
                       <span className="text-xs text-muted-foreground">
                         weight {e.contribution_weight}

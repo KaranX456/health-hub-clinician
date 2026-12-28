@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { ClipboardList, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EmptyState, PanelSkeleton } from "./records-panels";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { EmptyState, PanelSkeleton, PanelTitle } from "./records-panels";
 import { checklistAnswerLabel, groupChecklistItems, type SymptomChecklistItem } from "./symptom-checklist";
 
 export function PatientReportedSymptomsPanel({ patientId }: { patientId: string }) {
@@ -54,7 +54,7 @@ export function PatientReportedSymptomsPanel({ patientId }: { patientId: string 
     <Card>
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <CardTitle className="text-base">Patient-reported symptoms</CardTitle>
+          <PanelTitle icon={ClipboardList}>Patient-reported symptoms</PanelTitle>
           <Button type="button" size="sm" disabled={send.isPending} onClick={() => send.mutate()}>
             {send.isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
             Send symptom checklist

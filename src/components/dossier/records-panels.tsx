@@ -3,7 +3,8 @@ import { supabase } from "@/lib/supabase";
 import type { Allergy, LabResult, MedicalHistory, Medication, Symptom } from "@/lib/db";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SeverityBadge, ToneBadge } from "@/components/clinical-badges";
+import { Activity, FlaskConical, History, Pill, ShieldAlert, type LucideIcon } from "lucide-react";
+import { SeverityBadge, SeverityDot, SourceBadge, ToneBadge, severityTone } from "@/components/clinical-badges";
 import {
   Table,
   TableBody,
@@ -44,19 +45,36 @@ function useRows<T>(table: string, columns: string, patientId: string, order?: s
   });
 }
 
+export function PanelTitle({
+  icon: Icon = Activity,
+  children,
+}: {
+  icon?: LucideIcon | undefined;
+  children: React.ReactNode;
+}) {
+  return (
+    <CardTitle className="flex flex-wrap items-center gap-2 text-base">
+      <Icon aria-hidden="true" className="size-4 shrink-0 text-teal" />
+      {children}
+    </CardTitle>
+  );
+}
+
 function Section({
   title,
   children,
   description,
+  icon,
 }: {
   title: string;
   description?: string;
+  icon?: LucideIcon;
   children: React.ReactNode;
 }) {
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">{title}</CardTitle>
+        <PanelTitle icon={icon}>{title}</PanelTitle>
         {description && <p className="text-xs text-muted-foreground">{description}</p>}
       </CardHeader>
       <CardContent>{children}</CardContent>
@@ -72,7 +90,7 @@ export function MedicalHistoryPanel({ patientId }: { patientId: string }) {
     "diagnosed_date",
   );
   return (
-    <Section title="Medical history">
+    <Section title="Medical history" icon={History}>
       {isLoading ? (
         <PanelSkeleton />
       ) : !data?.length ? (
@@ -114,7 +132,7 @@ export function AllergiesPanel({ patientId }: { patientId: string }) {
     patientId,
   );
   return (
-    <Section title="Allergies">
+    <Section title="Allergies" icon={ShieldAlert}>
       {isLoading ? (
         <PanelSkeleton />
       ) : !data?.length ? (
@@ -144,7 +162,7 @@ export function MedicationsPanel({ patientId }: { patientId: string }) {
     patientId,
   );
   return (
-    <Section title="Medications">
+    <Section title="Medications" icon={Pill}>
       {isLoading ? (
         <PanelSkeleton />
       ) : !data?.length ? (
@@ -187,7 +205,7 @@ export function SymptomsPanel({ patientId }: { patientId: string }) {
     "onset_date",
   );
   return (
-    <Section title="Symptom timeline" description="Most recent onset first.">
+    <Section title="Symptom timeline" description="Most recent onset first." icon={Activity}>
       {isLoading ? (
         <PanelSkeleton />
       ) : !data?.length ? (
@@ -196,11 +214,13 @@ export function SymptomsPanel({ patientId }: { patientId: string }) {
         <ol className="relative space-y-4 border-l border-border pl-5">
           {data.map((s) => (
             <li key={s.id} className="relative">
-              <span className="absolute -left-[26px] top-1.5 size-2.5 rounded-full bg-primary" />
+              <SeverityDot severity={s.severity} className="absolute -left-[26px] top-1.5 size-2.5" />
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{s.description ?? "Symptom"}</span>
-                {s.severity != null && <ToneBadge tone="info">Severity {s.severity}</ToneBadge>}
-                {s.source && <ToneBadge tone="neutral">{s.source}</ToneBadge>}
+                {s.severity != null && (
+                  <ToneBadge tone={severityTone(s.severity)}>Severity {s.severity}</ToneBadge>
+                )}
+                <SourceBadge source={s.source} />
               </div>
               <p className="text-xs text-muted-foreground">
                 {s.body_location ?? "Unspecified location"} · onset {s.onset_date ?? "unknown"}
@@ -220,7 +240,7 @@ export function LabResultsPanel({ patientId }: { patientId: string }) {
     patientId,
   );
   return (
-    <Section title="Lab results">
+    <Section title="Lab results" icon={FlaskConical}>
       {isLoading ? (
         <PanelSkeleton />
       ) : !data?.length ? (

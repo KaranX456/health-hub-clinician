@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import type { CommunityInsight } from "@/lib/db";
+import { MessagesSquare } from "lucide-react";
 import { EmptyState, PanelSkeleton } from "./records-panels";
 
 export function CommunityInsightsPanel({ patientId }: { patientId: string }) {
@@ -18,7 +19,10 @@ export function CommunityInsightsPanel({ patientId }: { patientId: string }) {
 
   return (
     <section className="rounded-lg border-2 border-dashed border-muted-foreground/30 bg-muted/40 p-4">
-      <h3 className="text-sm font-semibold text-muted-foreground">Community contextual insights</h3>
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+        <MessagesSquare aria-hidden="true" className="size-4 text-teal" />
+        Community contextual insights
+      </h3>
       <p className="mb-3 text-xs text-muted-foreground">
         Non-clinical signal collected from patient communities. Kept deliberately separate from the
         diagnostic panel.
@@ -41,7 +45,7 @@ export function CommunityInsightsPanel({ patientId }: { patientId: string }) {
                   href={c.source_ref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1 inline-block text-xs text-primary underline underline-offset-2"
+                  className="mt-1 inline-block text-xs text-teal underline underline-offset-2"
                 >
                   Source reference
                 </a>
