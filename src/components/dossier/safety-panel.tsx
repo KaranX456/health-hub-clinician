@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
@@ -11,8 +10,6 @@ import { EmptyState, PanelSkeleton } from "./records-panels";
 
 export function SafetyPanel({ patientId }: { patientId: string }) {
   const qc = useQueryClient();
-  const [acknowledged, setAcknowledged] = useState<string[]>([]);
-
   const allergyFlags = useQuery({
     queryKey: ["allergy_flags", patientId],
     queryFn: async (): Promise<AllergyFlag[]> => {
@@ -30,7 +27,7 @@ export function SafetyPanel({ patientId }: { patientId: string }) {
     queryFn: async (): Promise<InteractionFlag[]> => {
       const { data, error } = await supabase
         .from("drug_interaction_flags")
-        .select("id, patient_id, medication_id, source, severity, detail")
+        .select("id, patient_id, medication_id, source, severity, detail, resolved_at")
         .eq("patient_id", patientId);
       if (error) throw error;
       return (data ?? []) as InteractionFlag[];
@@ -48,6 +45,18 @@ export function SafetyPanel({ patientId }: { patientId: string }) {
     onSuccess: () => {
       toast.success("Contraindication flag marked resolved");
       qc.invalidateQueries({ queryKey: ["allergy_flags", patientId] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const resolveInteractionFlag = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.rpc("doctor_resolve_interaction_flag", { p_id: id });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Interaction flag marked resolved");
+      qc.invalidateQueries({ queryKey: ["interaction_flags", patientId] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -121,16 +130,14 @@ export function SafetyPanel({ patientId }: { patientId: string }) {
                       </div>
                       <p className="mt-1 text-sm">{f.detail ?? "Potential interaction"}</p>
                     </div>
-                    {acknowledged.includes(f.id) ? (
+                    {f.resolved_at ? (
                       <ToneBadge tone="ok">Resolved</ToneBadge>
                     ) : (
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => {
-                          setAcknowledged((prev) => [...prev, f.id]);
-                          toast.success("Interaction flag marked resolved");
-                        }}
+                        disabled={resolveInteractionFlag.isPending}
+                        onClick={() => resolveInteractionFlag.mutate(f.id)}
                       >
                         Mark resolved
                       </Button>

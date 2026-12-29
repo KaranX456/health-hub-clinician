@@ -10,3 +10,11 @@
 - [x] Add latest-checklist display and send action without schema changes or changes to existing diagnosis features.
 - [x] Verify grouping and answer rules with tests; browser-check loading, empty/error states, sending and mobile layout using isolated sample responses; compilation clean.
 - [ ] Verify real clinician checklist read/send (blocked: no live external-service sign-in session available).
+
+# Monitoring and safety fixes
+
+- [x] Add crisis acknowledgement and confirmed resolution actions with roster refresh.
+- [x] Persist drug-interaction resolution through the RPC and resolved_at field.
+- [x] Use the 1–5 mood scale and show the last 14 nights of sleep logs.
+- [x] Show pill counts and 14-day medication adherence for active medications.
+- [x] Focused tests and build check pass.

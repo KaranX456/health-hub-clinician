@@ -35,6 +35,8 @@ export interface Medication {
   dosage: string | null;
   frequency: string | null;
   active: boolean | null;
+  pills_remaining: number | null;
+  pills_counted_at: string | null;
 }
 export interface Symptom {
   id: string;
@@ -91,6 +93,7 @@ export interface InteractionFlag {
   source: string | null;
   severity: FlagSeverity | null;
   detail: string | null;
+  resolved_at: string | null;
 }
 export interface SoapNote {
   id: string;
@@ -113,6 +116,17 @@ export interface TreatmentOption {
   doctor_selected: boolean | null;
   selected_by: string | null;
   selected_at: string | null;
+}
+export interface SleepLog {
+  night_of: string | null;
+  hours: number | null;
+  quality: number | null;
+}
+export interface MedicationReminderLog {
+  medication_id: string;
+  scheduled_for: string | null;
+  sent_at: string | null;
+  confirmed_at: string | null;
 }
 export interface WellbeingCheckin {
   id: string;
