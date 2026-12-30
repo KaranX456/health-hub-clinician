@@ -18,3 +18,9 @@
 - [x] Use the 1–5 mood scale and show the last 14 nights of sleep logs.
 - [x] Show pill counts and 14-day medication adherence for active medications.
 - [x] Focused tests and build check pass.
+
+# Question-list approval
+
+- [x] Match question lists to the current differential conditions, group unapproved lists, and approve them through the existing external service.
+- [x] Label patient_reported evidence as Patient check-in.
+- [ ] Verify live approval against the external service (blocked: no clinician sign-in session available).

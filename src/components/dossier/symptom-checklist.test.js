@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { checklistAnswerLabel, groupChecklistItems } from "./symptom-checklist";
+import {
+  checklistAnswerLabel,
+  groupChecklistItems,
+  groupConditionSymptomsForReview,
+} from "./symptom-checklist";
 
 describe("patient-reported symptom checklist", () => {
   test("unanswered questions remain awaiting an answer", () => {
@@ -24,5 +28,29 @@ describe("patient-reported symptom checklist", () => {
     expect([...result.conditions.keys()]).toEqual(["Asthma", "Migraine"]);
     expect(result.conditions.get("Asthma").map(item => item.question)).toEqual(["First", "Third"]);
     expect(result.controls.map(item => item.question)).toEqual(["Control"]);
+  });
+
+  test("question lists match diagnoses ignoring case and trailing punctuation", () => {
+    const groups = groupConditionSymptomsForReview(
+      [{ condition_name: "Asthma" }, { condition_name: "Migraine." }],
+      [
+        { condition_name: "asthma:", question: "Do you wheeze?", clinician_reviewed: false },
+        { condition_name: "Migraine", question: "Do you have aura?", clinician_reviewed: false },
+        { condition_name: "Other", question: "Unrelated", clinician_reviewed: false },
+      ],
+    );
+    expect(groups.map((group) => group.conditionName)).toEqual(["asthma:", "Migraine"]);
+    expect(groups[0].questions.map((question) => question.question)).toEqual(["Do you wheeze?"]);
+  });
+
+  test("fully approved question lists are omitted", () => {
+    const groups = groupConditionSymptomsForReview(
+      [{ condition_name: "Asthma" }],
+      [
+        { condition_name: "Asthma", question: "Approved", clinician_reviewed: true },
+        { condition_name: "Asthma", question: "Also approved", clinician_reviewed: true },
+      ],
+    );
+    expect(groups).toEqual([]);
   });
 });

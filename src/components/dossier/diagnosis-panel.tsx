@@ -39,7 +39,7 @@ export function DiagnosisPanel({
 
   return (
     <div className="space-y-4">
-    <PatientReportedSymptomsPanel patientId={patientId} />
+    <PatientReportedSymptomsPanel patientId={patientId} diagnoses={data ?? []} />
     <Stage1HypothesisPanel patientId={patientId} />
     <GenerateDifferentialCard patientId={patientId} />
     <Card>

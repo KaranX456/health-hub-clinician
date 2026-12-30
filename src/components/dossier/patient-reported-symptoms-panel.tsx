@@ -5,9 +5,24 @@ import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { EmptyState, PanelSkeleton, PanelTitle } from "./records-panels";
-import { checklistAnswerLabel, groupChecklistItems, type SymptomChecklistItem } from "./symptom-checklist";
+import {
+  checklistAnswerLabel,
+  groupChecklistItems,
+  groupConditionSymptomsForReview,
+  normalizeConditionName,
+  type ConditionQuestionGroup,
+  type ConditionSymptomQuestion,
+  type DiagnosisCondition,
+  type SymptomChecklistItem,
+} from "./symptom-checklist";
 
-export function PatientReportedSymptomsPanel({ patientId }: { patientId: string }) {
+export function PatientReportedSymptomsPanel({
+  patientId,
+  diagnoses,
+}: {
+  patientId: string;
+  diagnoses: DiagnosisCondition[];
+}) {
   const qc = useQueryClient();
   const queryKey = ["symptom_checklists", patientId];
   const checklist = useQuery({
@@ -32,6 +47,42 @@ export function PatientReportedSymptomsPanel({ patientId }: { patientId: string 
       if (items.error) throw items.error;
       return (items.data ?? []) as SymptomChecklistItem[];
     },
+  });
+
+  const diagnosisKey = diagnoses
+    .map((diagnosis) => normalizeConditionName(diagnosis.condition_name))
+    .filter(Boolean)
+    .sort()
+    .join("|");
+  const questionListsQueryKey = ["condition_symptoms", patientId, diagnosisKey] as const;
+  const questionLists = useQuery({
+    queryKey: questionListsQueryKey,
+    enabled: !!diagnosisKey,
+    retry: false,
+    queryFn: async (): Promise<ConditionQuestionGroup[]> => {
+      const { data, error } = await supabase
+        .from("condition_symptoms")
+        .select("condition_name, question, clinician_reviewed");
+      if (error) throw error;
+      return groupConditionSymptomsForReview(
+        diagnoses,
+        (data ?? []) as ConditionSymptomQuestion[],
+      );
+    },
+  });
+
+  const approve = useMutation({
+    mutationFn: async (conditionName: string) => {
+      const { error } = await supabase.rpc("approve_condition_symptoms", {
+        p_condition: conditionName,
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      toast.success("Question list approved");
+      await qc.invalidateQueries({ queryKey: questionListsQueryKey });
+    },
+    onError: (error: Error) => toast.error(error.message),
   });
 
   const send = useMutation({
@@ -65,6 +116,65 @@ export function PatientReportedSymptomsPanel({ patientId }: { patientId: string 
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
+        {questionLists.isError ? (
+          <section aria-label="Question lists to approve" className="space-y-2">
+            <h3 className="text-sm font-semibold">Question lists to approve</h3>
+            <p role="alert" className="text-sm text-destructive">{questionLists.error.message}</p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={questionLists.isFetching}
+              onClick={() => questionLists.refetch()}
+            >
+              Retry question lists
+            </Button>
+          </section>
+        ) : questionLists.isLoading ? (
+          <section aria-label="Question lists to approve" className="space-y-2">
+            <h3 className="text-sm font-semibold">Question lists to approve</h3>
+            <PanelSkeleton rows={2} />
+          </section>
+        ) : !!questionLists.data?.length ? (
+          <section aria-label="Question lists to approve" className="space-y-3 rounded-lg border border-border p-3">
+            <h3 className="text-sm font-semibold">Question lists to approve</h3>
+            <div className="space-y-3">
+              {questionLists.data.map((group) => (
+                <section
+                  key={group.conditionName}
+                  aria-label={`${group.conditionName} question list`}
+                  className="rounded-md border border-border"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2">
+                    <h4 className="text-sm font-semibold">{group.conditionName}</h4>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={approve.isPending}
+                      onClick={() => approve.mutate(group.conditionName)}
+                    >
+                      {approve.isPending && approve.variables === group.conditionName && (
+                        <Loader2 className="mr-2 size-4 animate-spin" />
+                      )}
+                      Approve list
+                    </Button>
+                  </div>
+                  <ul className="divide-y divide-border px-3">
+                    {group.questions.map((item, index) => (
+                      <li key={`${item.question}-${index}`} className="py-2 text-sm">
+                        {item.question ?? "Question unavailable"}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+            {approve.isError && (
+              <p role="alert" className="text-sm text-destructive">{approve.error.message}</p>
+            )}
+          </section>
+        ) : null}
         {send.isError && <p role="alert" className="text-sm text-destructive">{send.error.message}</p>}
         {checklist.isLoading ? (
           <div role="status" aria-label="Loading patient-reported symptoms"><PanelSkeleton rows={3} /></div>

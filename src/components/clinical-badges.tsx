@@ -91,6 +91,7 @@ export function SeverityDot({
 }
 
 export function sourceLabel(source: string): string {
+  if (source.trim().toLowerCase() === "patient_reported") return "Patient check-in";
   const spaced = source.replaceAll("_", " ").trim();
   return spaced ? spaced.charAt(0).toUpperCase() + spaced.slice(1) : source;
 }

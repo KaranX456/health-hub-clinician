@@ -23,5 +23,6 @@ describe("clinical color coding", () => {
 
   test("source labels are readable", () => {
     expect(sourceLabel("patient_logged")).toBe("Patient logged");
+    expect(sourceLabel("patient_reported")).toBe("Patient check-in");
   });
 });
