@@ -13,6 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { AddHistoryDialog, AddLabResultDialog } from "./record-entry-dialogs";
 
 export function EmptyState({ text }: { text: string }) {
   return (
@@ -65,16 +66,21 @@ function Section({
   children,
   description,
   icon,
+  action,
 }: {
   title: string;
   description?: string;
   icon?: LucideIcon;
+  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <Card>
       <CardHeader className="pb-3">
-        <PanelTitle icon={icon}>{title}</PanelTitle>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <PanelTitle icon={icon}>{title}</PanelTitle>
+          {action}
+        </div>
         {description && <p className="text-xs text-muted-foreground">{description}</p>}
       </CardHeader>
       <CardContent>{children}</CardContent>
@@ -85,12 +91,12 @@ function Section({
 export function MedicalHistoryPanel({ patientId }: { patientId: string }) {
   const { data, isLoading } = useRows<MedicalHistory>(
     "medical_history",
-    "id, patient_id, condition_name, icd10_code, status, diagnosed_date, notes",
+    "id, patient_id, condition_name, icd10_code, status, diagnosed_date, notes, entered_by",
     patientId,
     "diagnosed_date",
   );
   return (
-    <Section title="Medical history" icon={History}>
+    <Section title="Medical history" icon={History} action={<AddHistoryDialog patientId={patientId} />}>
       {isLoading ? (
         <PanelSkeleton />
       ) : !data?.length ? (
@@ -109,7 +115,14 @@ export function MedicalHistoryPanel({ patientId }: { patientId: string }) {
           <TableBody>
             {data.map((r) => (
               <TableRow key={r.id}>
-                <TableCell className="font-medium">{r.condition_name ?? "—"}</TableCell>
+                <TableCell className="font-medium">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span>{r.condition_name ?? "—"}</span>
+                    {r.entered_by === patientId && (
+                      <ToneBadge tone="neutral">Entered by patient (unverified)</ToneBadge>
+                    )}
+                  </div>
+                </TableCell>
                 <TableCell className="text-muted-foreground">{r.icd10_code ?? "—"}</TableCell>
                 <TableCell>{r.status ?? "—"}</TableCell>
                 <TableCell>{r.diagnosed_date ?? "—"}</TableCell>
@@ -236,11 +249,11 @@ export function SymptomsPanel({ patientId }: { patientId: string }) {
 export function LabResultsPanel({ patientId }: { patientId: string }) {
   const { data, isLoading } = useRows<LabResult>(
     "lab_results",
-    "id, patient_id, test_name, value, unit, reference_range, ingestion_path, reviewed_and_corrected",
+    "id, patient_id, test_name, value, unit, reference_range, recorded_at, entered_by, ingestion_path, reviewed_and_corrected",
     patientId,
   );
   return (
-    <Section title="Lab results" icon={FlaskConical}>
+    <Section title="Lab results" icon={FlaskConical} action={<AddLabResultDialog patientId={patientId} />}>
       {isLoading ? (
         <PanelSkeleton />
       ) : !data?.length ? (
@@ -259,7 +272,14 @@ export function LabResultsPanel({ patientId }: { patientId: string }) {
           <TableBody>
             {data.map((l) => (
               <TableRow key={l.id}>
-                <TableCell className="font-medium">{l.test_name ?? "—"}</TableCell>
+                <TableCell className="font-medium">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span>{l.test_name ?? "—"}</span>
+                    {l.entered_by === patientId && (
+                      <ToneBadge tone="neutral">Entered by patient (unverified)</ToneBadge>
+                    )}
+                  </div>
+                </TableCell>
                 <TableCell>
                   {l.value ?? "—"} {l.unit ?? ""}
                 </TableCell>

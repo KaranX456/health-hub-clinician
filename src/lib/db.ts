@@ -20,6 +20,7 @@ export interface MedicalHistory {
   status: string | null;
   diagnosed_date: string | null;
   notes: string | null;
+  entered_by: string | null;
 }
 export interface Allergy {
   id: string;
@@ -54,6 +55,8 @@ export interface LabResult {
   value: string | number | null;
   unit: string | null;
   reference_range: string | null;
+  recorded_at: string | null;
+  entered_by: string | null;
   ingestion_path: string | null;
   reviewed_and_corrected: boolean | null;
 }

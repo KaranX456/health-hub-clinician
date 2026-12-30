@@ -24,3 +24,9 @@
 - [x] Match question lists to the current differential conditions, group unapproved lists, and approve them through the existing external service.
 - [x] Label patient_reported evidence as Patient check-in.
 - [ ] Verify live approval against the external service (blocked: no clinician sign-in session available).
+
+# Clinician record entry
+
+- [x] Add manual lab-result and medical-history dialogs with required fields and list refresh.
+- [x] Label patient-entered lab and history rows as unverified.
+- [ ] Verify live inserts against the external service (blocked: no clinician sign-in session available).
