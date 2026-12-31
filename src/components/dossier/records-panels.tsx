@@ -14,6 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { AddHistoryDialog, AddLabResultDialog } from "./record-entry-dialogs";
+import { ScanReportDialog } from "./scan-report-dialog";
 
 export function EmptyState({ text }: { text: string }) {
   return (
@@ -253,7 +254,7 @@ export function LabResultsPanel({ patientId }: { patientId: string }) {
     patientId,
   );
   return (
-    <Section title="Lab results" icon={FlaskConical} action={<AddLabResultDialog patientId={patientId} />}>
+    <Section title="Lab results" icon={FlaskConical} action={<div className="flex flex-wrap gap-2"><AddLabResultDialog patientId={patientId} /><ScanReportDialog patientId={patientId} /></div>}>
       {isLoading ? (
         <PanelSkeleton />
       ) : !data?.length ? (

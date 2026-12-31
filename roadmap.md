@@ -37,3 +37,9 @@
 - [x] Group earlier runs by generated_at, newest first, in a collapsed History section.
 - [x] Focused tests and build check pass.
 - [ ] Verify live run grouping against the external service (blocked: no clinician sign-in session available).
+
+# Browser-only report scanning
+
+- [x] Add local OCR, image/raw-text review and editable lab rows with mandatory review before saving.
+- [x] Focused review/validation tests and compilation pass; browser tests skipped as requested.
+- [ ] Verify live OCR and insert (blocked: browser tests excluded; no clinician session supplied).

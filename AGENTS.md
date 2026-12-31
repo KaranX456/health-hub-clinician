@@ -11,3 +11,4 @@
 
 - Keep roster statistics derived from the existing roster query results, never separate requests; this preserves the shared backend's data-access paths.
 - Load UI and statistic fonts through root head stylesheet links and expose them as global semantic font tokens; this avoids remote CSS imports and limits display typography to explicit statistic usage.
+- Import report OCR only in browser event handlers, with a short-lived worker and no image persistence; this keeps patient images off servers and outside SSR.
