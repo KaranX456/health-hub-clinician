@@ -73,6 +73,7 @@ export interface DifferentialDiagnosis {
   doctor_confirmed: boolean | null;
   confirmed_at: string | null;
   confirmed_by: string | null;
+  generated_at: string | null;
 }
 export interface DiagnosisEvidence {
   id: string;

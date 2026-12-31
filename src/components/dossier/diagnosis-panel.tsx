@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, ChevronRight, ListOrdered, Loader2, MessagesSquare, Plus, Sparkles, X } from "lucide-react";
+import { ChevronDown, ChevronRight, History, ListOrdered, Loader2, MessagesSquare, Plus, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import type { DiagnosisEvidence, DifferentialDiagnosis } from "@/lib/db";
@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { SourceBadge, ToneBadge, UrgencyBadge } from "@/components/clinical-badges";
 import { cn } from "@/lib/utils";
 import { EmptyState, PanelSkeleton, PanelTitle } from "./records-panels";
+import { formatRunTime, splitDiagnosisRuns, type DiagnosisRunGroup } from "./diagnosis-runs";
 import { SoapNotePanel } from "./soap-panel";
 import { TreatmentOptionsPanel } from "./treatment-panel";
 import { FeedbackPanel } from "./feedback-panel";
@@ -28,7 +29,7 @@ export function DiagnosisPanel({
       const { data, error } = await supabase
         .from("differential_diagnoses")
         .select(
-          "id, patient_id, rank, condition_name, icd10_code, probability_score, confidence_tier, urgency, disclosed_to_patient, doctor_confirmed, confirmed_at, confirmed_by",
+          "id, patient_id, rank, condition_name, icd10_code, probability_score, confidence_tier, urgency, disclosed_to_patient, doctor_confirmed, confirmed_at, confirmed_by, generated_at",
         )
         .eq("patient_id", patientId)
         .order("rank", { ascending: true, nullsFirst: false });
@@ -37,33 +38,98 @@ export function DiagnosisPanel({
     },
   });
 
+  const { latest, history } = splitDiagnosisRuns(data ?? []);
+  const latestTime = latest.length ? formatRunTime(latest[0]?.generated_at) : "";
+
   return (
     <div className="space-y-4">
-    <PatientReportedSymptomsPanel patientId={patientId} diagnoses={data ?? []} />
-    <Stage1HypothesisPanel patientId={patientId} />
-    <GenerateDifferentialCard patientId={patientId} />
+      <PatientReportedSymptomsPanel patientId={patientId} diagnoses={data ?? []} />
+      <Stage1HypothesisPanel patientId={patientId} />
+      <GenerateDifferentialCard patientId={patientId} />
+      <Card>
+        <CardHeader className="pb-3">
+          <PanelTitle icon={ListOrdered}>Ranked differential diagnoses</PanelTitle>
+          <p className="text-xs text-muted-foreground">
+            {latest.length
+              ? `Latest run \u00b7 ${latestTime}. Evidence must be reviewed before a diagnosis can be confirmed.`
+              : "Evidence must be reviewed before a diagnosis can be confirmed."}
+          </p>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <PanelSkeleton rows={4} />
+          ) : !latest.length ? (
+            <EmptyState text="No differential diagnoses generated for this patient." />
+          ) : (
+            <div className="divide-y divide-border">
+              {latest.map((d) => (
+                <DiagnosisRow key={d.id} diagnosis={d} doctorId={doctorId} patientId={patientId} />
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+      {!!history.length && (
+        <DiagnosisHistorySection groups={history} doctorId={doctorId} patientId={patientId} />
+      )}
+    </div>
+  );
+}
+
+function DiagnosisHistorySection({
+  groups,
+  doctorId,
+  patientId,
+}: {
+  groups: DiagnosisRunGroup[];
+  doctorId: string;
+  patientId: string;
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
     <Card>
       <CardHeader className="pb-3">
-        <PanelTitle icon={ListOrdered}>Ranked differential diagnoses</PanelTitle>
-        <p className="text-xs text-muted-foreground">
-          Evidence must be reviewed before a diagnosis can be confirmed.
-        </p>
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+          className="flex w-full flex-wrap items-center gap-2 text-left"
+        >
+          <History aria-hidden="true" className="size-4 shrink-0 text-teal" />
+          <span className="text-base font-semibold">History</span>
+          <span className="text-xs text-muted-foreground">
+            {groups.length} earlier {groups.length === 1 ? "run" : "runs"}
+          </span>
+          {open ? (
+            <ChevronDown className="ml-auto size-4 shrink-0 text-muted-foreground" />
+          ) : (
+            <ChevronRight className="ml-auto size-4 shrink-0 text-muted-foreground" />
+          )}
+        </button>
       </CardHeader>
-      <CardContent>
-        {isLoading ? (
-          <PanelSkeleton rows={4} />
-        ) : !data?.length ? (
-          <EmptyState text="No differential diagnoses generated for this patient." />
-        ) : (
-          <div className="divide-y divide-border">
-            {data.map((d) => (
-              <DiagnosisRow key={d.id} diagnosis={d} doctorId={doctorId} patientId={patientId} />
-            ))}
-          </div>
-        )}
-      </CardContent>
+      {open && (
+        <CardContent className="space-y-4">
+          {groups.map((group) => (
+            <div key={group.generatedAt ?? "unknown"}>
+              <p className="text-xs font-medium text-muted-foreground">
+                {formatRunTime(group.generatedAt)}
+              </p>
+              <div className="mt-2 divide-y divide-border rounded-md border border-border">
+                {group.rows.map((d) => (
+                  <DiagnosisRow
+                    key={d.id}
+                    diagnosis={d}
+                    doctorId={doctorId}
+                    patientId={patientId}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      )}
     </Card>
-    </div>
   );
 }
 

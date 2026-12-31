@@ -30,3 +30,10 @@
 - [x] Add manual lab-result and medical-history dialogs with required fields and list refresh.
 - [x] Label patient-entered lab and history rows as unverified.
 - [ ] Verify live inserts against the external service (blocked: no clinician sign-in session available).
+
+# Differential diagnosis run history
+
+- [x] Show only the newest generated_at run in the ranked list, ordered by rank, with its date and time.
+- [x] Group earlier runs by generated_at, newest first, in a collapsed History section.
+- [x] Focused tests and build check pass.
+- [ ] Verify live run grouping against the external service (blocked: no clinician sign-in session available).
