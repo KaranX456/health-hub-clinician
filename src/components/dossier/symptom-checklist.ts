@@ -23,6 +23,13 @@ export interface ConditionQuestionGroup {
   questions: ConditionSymptomQuestion[];
 }
 
+export interface RedditSymptomSuggestion {
+  condition_name: string | null;
+  term: string | null;
+  posts_with_term: number | null;
+  posts_about_condition: number | null;
+}
+
 export function normalizeConditionName(value: string | null) {
   return value?.trim().toLowerCase().replace(/\p{P}+$/gu, "").trim() ?? "";
 }
@@ -49,6 +56,19 @@ export function groupConditionSymptomsForReview(
   return Array.from(groups.values()).filter((group) =>
     group.questions.some((question) => question.clinician_reviewed !== true),
   );
+}
+
+export function filterRedditSuggestionsForDiagnoses(
+  diagnoses: DiagnosisCondition[],
+  rows: RedditSymptomSuggestion[],
+): RedditSymptomSuggestion[] {
+  const conditions = new Set(
+    diagnoses.map((diagnosis) => normalizeConditionName(diagnosis.condition_name)).filter(Boolean),
+  );
+  return rows.filter((row) => {
+    const conditionName = normalizeConditionName(row.condition_name);
+    return !!conditionName && conditions.has(conditionName) && !!row.term?.trim();
+  });
 }
 
 export function checklistAnswerLabel(answer: SymptomChecklistItem["answer"]) {

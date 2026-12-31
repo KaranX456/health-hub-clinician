@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   checklistAnswerLabel,
+  filterRedditSuggestionsForDiagnoses,
   groupChecklistItems,
   groupConditionSymptomsForReview,
 } from "./symptom-checklist";
@@ -41,6 +42,16 @@ describe("patient-reported symptom checklist", () => {
     );
     expect(groups.map((group) => group.conditionName)).toEqual(["asthma:", "Migraine"]);
     expect(groups[0].questions.map((question) => question.question)).toEqual(["Do you wheeze?"]);
+  });
+
+  test("Reddit suggestions match only current diagnosis conditions case-insensitively", () => {
+    const rows = [
+      { condition_name: "Anxiety", term: "worry", posts_with_term: 12, posts_about_condition: 80 },
+      { condition_name: "Other", term: "unrelated", posts_with_term: 4, posts_about_condition: 20 },
+      { condition_name: "anxiety", term: "", posts_with_term: 1, posts_about_condition: 80 },
+    ];
+    const result = filterRedditSuggestionsForDiagnoses([{ condition_name: "ANXIETY" }], rows);
+    expect(result.map((row) => row.term)).toEqual(["worry"]);
   });
 
   test("fully approved question lists are omitted", () => {

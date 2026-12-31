@@ -7,21 +7,25 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { EmptyState, PanelSkeleton, PanelTitle } from "./records-panels";
 import {
   checklistAnswerLabel,
+  filterRedditSuggestionsForDiagnoses,
   groupChecklistItems,
   groupConditionSymptomsForReview,
   normalizeConditionName,
   type ConditionQuestionGroup,
   type ConditionSymptomQuestion,
   type DiagnosisCondition,
+  type RedditSymptomSuggestion,
   type SymptomChecklistItem,
 } from "./symptom-checklist";
 
 export function PatientReportedSymptomsPanel({
   patientId,
   diagnoses,
+  latestDiagnoses,
 }: {
   patientId: string;
   diagnoses: DiagnosisCondition[];
+  latestDiagnoses: DiagnosisCondition[];
 }) {
   const qc = useQueryClient();
   const queryKey = ["symptom_checklists", patientId];
@@ -205,8 +209,138 @@ export function PatientReportedSymptomsPanel({
             )}
           </>
         )}
+        <RedditSuggestionsBlock patientId={patientId} diagnoses={latestDiagnoses} />
       </CardContent>
     </Card>
+  );
+}
+
+function RedditSuggestionsBlock({
+  patientId,
+  diagnoses,
+}: {
+  patientId: string;
+  diagnoses: DiagnosisCondition[];
+}) {
+  const qc = useQueryClient();
+  const diagnosisKey = diagnoses
+    .map((diagnosis) => normalizeConditionName(diagnosis.condition_name))
+    .filter(Boolean)
+    .sort()
+    .join("|");
+
+  const suggestions = useQuery({
+    queryKey: ["reddit_symptom_suggestions", patientId, diagnosisKey],
+    enabled: !!diagnosisKey,
+    retry: false,
+    queryFn: async (): Promise<RedditSymptomSuggestion[]> => {
+      const { data, error } = await supabase
+        .from("reddit_symptom_suggestions")
+        .select("condition_name, term, posts_with_term, posts_about_condition")
+        .eq("status", "pending");
+      if (error) throw error;
+      return filterRedditSuggestionsForDiagnoses(
+        diagnoses,
+        (data ?? []) as RedditSymptomSuggestion[],
+      );
+    },
+  });
+
+  const review = useMutation({
+    mutationFn: async ({
+      conditionName,
+      term,
+      accept,
+    }: {
+      conditionName: string;
+      term: string;
+      accept: boolean;
+    }) => {
+      const { error } = await supabase.rpc("review_reddit_suggestion", {
+        p_condition: conditionName,
+        p_term: term,
+        p_accept: accept,
+      });
+      if (error) throw error;
+    },
+    onSuccess: async (_data, variables) => {
+      toast.success(variables.accept ? "Suggestion accepted" : "Suggestion rejected");
+      await qc.invalidateQueries({ queryKey: ["reddit_symptom_suggestions", patientId] });
+      await qc.invalidateQueries({ queryKey: ["condition_symptoms", patientId] });
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
+
+  if (!diagnosisKey) return null;
+  if (!suggestions.isLoading && !suggestions.isError && !suggestions.data?.length) return null;
+
+  return (
+    <section aria-label="Suggestions from Reddit" className="space-y-3 rounded-lg border border-border p-3">
+      <div>
+        <h3 className="text-sm font-semibold">Suggestions from Reddit</h3>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Community mentions, not medical evidence. Accepting adds this question for all patients with this condition.
+        </p>
+      </div>
+      {suggestions.isLoading ? (
+        <PanelSkeleton rows={2} />
+      ) : suggestions.isError ? (
+        <div className="space-y-2">
+          <p role="alert" className="text-sm text-destructive">{suggestions.error.message}</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={suggestions.isFetching}
+            onClick={() => suggestions.refetch()}
+          >
+            Retry suggestions
+          </Button>
+        </div>
+      ) : (
+        <ul className="divide-y divide-border">
+          {suggestions.data?.map((item) => {
+            if (!item.condition_name || !item.term) return null;
+            const isReviewing =
+              review.isPending &&
+              review.variables?.conditionName === item.condition_name &&
+              review.variables?.term === item.term;
+            return (
+              <li key={`${item.condition_name}-${item.term}`} className="flex flex-wrap items-center gap-3 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm">
+                    {item.term}: mentioned in {item.posts_with_term ?? 0} of {item.posts_about_condition ?? 0} posts
+                  </p>
+                  <p className="text-xs text-muted-foreground">{item.condition_name}</p>
+                </div>
+                <div className="flex shrink-0 gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={review.isPending}
+                    onClick={() => review.mutate({ conditionName: item.condition_name!, term: item.term!, accept: true })}
+                  >
+                    {isReviewing && review.variables?.accept && <Loader2 className="mr-2 size-4 animate-spin" />}
+                    Accept
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={review.isPending}
+                    onClick={() => review.mutate({ conditionName: item.condition_name!, term: item.term!, accept: false })}
+                  >
+                    {isReviewing && !review.variables?.accept && <Loader2 className="mr-2 size-4 animate-spin" />}
+                    Reject
+                  </Button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {review.isError && <p role="alert" className="text-sm text-destructive">{review.error.message}</p>}
+    </section>
   );
 }
 
